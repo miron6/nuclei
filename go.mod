@@ -2,6 +2,8 @@ module github.com/projectdiscovery/nuclei/v3
 
 go 1.26
 
+replace github.com/projectdiscovery/rawhttp v0.1.91 => github.com/miron6/rawhttp v0.1.92-0.20260811185804-8b99bdb0643b
+
 require (
 	github.com/andygrunwald/go-jira v1.16.1
 	github.com/antchfx/htmlquery v1.3.5

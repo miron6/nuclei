@@ -352,6 +352,15 @@ func (request *Request) Compile(options *protocols.ExecutorOptions) error {
 		disableKeepAlive = false
 	}
 
+	// Connections routed through a MITM/HTTP(S) or SOCKS proxy must not be pooled
+	// and kept alive: reused persistent connections through proxies such as Burp
+	// Suite stall the scan. This restores the pre-#7301 behavior (Connection:
+	// close per request) only when a proxy is configured, keeping the per-host
+	// pooling performance win for direct scans.
+	if options.Options != nil && (options.Options.AliveHttpProxy != "" || options.Options.AliveSocksProxy != "") {
+		disableKeepAlive = true
+	}
+
 	connectionConfiguration := &httpclientpool.Configuration{
 		Threads:       request.Threads,
 		MaxRedirects:  request.MaxRedirects,

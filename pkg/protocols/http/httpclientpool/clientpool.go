@@ -274,6 +274,11 @@ func GetRawHTTP(options *protocols.ExecutorOptions) *rawhttp.Client {
 		rawHttpOptionsCopy.FastDialer = dialers.Fastdialer
 	}
 	rawHttpOptionsCopy.Timeout = options.Options.GetTimeouts().HttpTimeout
+	// Bound the proxy CONNECT handshake (dial + read of the CONNECT reply).
+	// Without this the default is 0 (no timeout), so a proxy that accepts the
+	// TCP connection but stalls the CONNECT response hangs the raw request -
+	// and the whole scan - indefinitely.
+	rawHttpOptionsCopy.ProxyDialTimeout = options.Options.GetTimeouts().HttpTimeout
 	dialers.RawHTTPClient = rawhttp.NewClient(&rawHttpOptionsCopy)
 	return dialers.RawHTTPClient
 }
